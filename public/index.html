@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator</title>
+    <link rel="stylesheet" href="./style.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+        }
+        #qrContainer img {
+            margin-top: 20px;
+            border: 2px solid #333;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>QR Code Generator</h1>
+    <input type="text" id="urlInput" placeholder="Enter URL here">
+    <button id="generateBtn">Generate QR Code</button>
+    <div id="qrContainer"></div>
+
+    <script>
+        document.getElementById("generateBtn").addEventListener("click", () => {
+            const url = document.getElementById("urlInput").value;
+            if (!url) {
+                alert("Please enter a URL");
+                return;
+            }
+
+            fetch("http://localhost:3000/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ url })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Failed to fetch QR code');
+                return response.json();
+            })
+            .then(data => {
+                if (data.qrCodeUrl) {
+                    document.getElementById("qrContainer").innerHTML =
+                        `<img src="${data.qrCodeUrl}" alt="QR Code">`;
+                } else {
+                    alert("Failed to generate QR code.");
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("An error occurred while generating the QR code.");
+            });
+        });
+    </script>
+</body>
+
+</html>
